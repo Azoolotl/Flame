@@ -1,0 +1,48 @@
+name: Build FlameFrags Combat Master
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Reassemble source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat .build/source-parts/*.b64 | base64 --decode > /tmp/flamefrags-source.tar.xz
+          mkdir -p build-input
+          tar -xJf /tmp/flamefrags-source.tar.xz -C build-input
+
+      - name: Compile Fabric mod
+        run: gradle -p build-input/flamefrags-combat-master build --no-daemon
+
+      - name: Upload compiled JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: flamefrags-combat-master-0.1.0
+          path: |
+            build-input/flamefrags-combat-master/build/libs/*.jar
+            !build-input/flamefrags-combat-master/build/libs/*-sources.jar
+          if-no-files-found: error
+          retention-days: 30
