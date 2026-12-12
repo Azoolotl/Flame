@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat .build/source-parts/*.b64 | base64 --decode > /tmp/flamefrags-source.tar.xz
+          cat .build/source-parts-v2/*.b64 | base64 --decode > /tmp/flamefrags-source.tar.xz
           mkdir -p build-input
           tar -xJf /tmp/flamefrags-source.tar.xz -C build-input
 
