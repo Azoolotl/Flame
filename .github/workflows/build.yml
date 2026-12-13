@@ -34,13 +34,16 @@ jobs:
           mkdir -p build-input
           tar -xJf /tmp/flamefrags-source.tar.xz -C build-input
 
+      - name: Apply FlameFrags combat updates
+        run: python3 patches/apply_flamefrags_updates.py
+
       - name: Compile Fabric mod
         run: gradle -p build-input/flamefrags-combat-master build --no-daemon
 
       - name: Upload compiled JAR
         uses: actions/upload-artifact@v4
         with:
-          name: flamefrags-combat-master-0.1.0
+          name: flamefrags-combat-master-0.2.0
           path: |
             build-input/flamefrags-combat-master/build/libs/*.jar
             !build-input/flamefrags-combat-master/build/libs/*-sources.jar
