@@ -33,10 +33,13 @@ jobs:
           cat .build/source-parts-v3/*.b64 | base64 --decode > /tmp/flamefrags-source.tar.xz
           mkdir -p build-input
           tar -xJf /tmp/flamefrags-source.tar.xz -C build-input
-          sed -i 's/^mod_version=.*/mod_version=0.2.0/' build-input/flamefrags-combat-master/gradle.properties
+          sed -i 's/^mod_version=.*/mod_version=0.3.0/' build-input/flamefrags-combat-master/gradle.properties
 
       - name: Apply FlameFrags combat updates
         run: python3 patches/apply_flamefrags_updates.py
+
+      - name: Apply shield defence and counterattack updates
+        run: python3 patches/apply_flamefrags_shield.py
 
       - name: Compile Fabric mod
         run: gradle -p build-input/flamefrags-combat-master build --no-daemon
@@ -44,7 +47,7 @@ jobs:
       - name: Upload compiled JAR
         uses: actions/upload-artifact@v4
         with:
-          name: flamefrags-combat-master-0.2.0
+          name: flamefrags-combat-master-0.3.0
           path: |
             build-input/flamefrags-combat-master/build/libs/*.jar
             !build-input/flamefrags-combat-master/build/libs/*-sources.jar
